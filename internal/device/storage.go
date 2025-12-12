@@ -3,6 +3,7 @@ package device
 import (
 	"encoding/json"
 	"fmt"
+	"log"
 	"os"
 	"sync"
 )
@@ -37,6 +38,7 @@ func (s *Storage) Load() error {
 	// Read file
 	data, err := os.ReadFile(s.filePath)
 	if err != nil {
+		log.Printf("ERROR: Failed to read storage file %s: %v", s.filePath, err)
 		return fmt.Errorf("failed to read storage file: %w", err)
 	}
 
@@ -49,6 +51,7 @@ func (s *Storage) Load() error {
 	// Parse JSON
 	var devices []*Device
 	if err := json.Unmarshal(data, &devices); err != nil {
+		log.Printf("ERROR: Failed to parse storage file %s: %v", s.filePath, err)
 		return fmt.Errorf("failed to parse storage file: %w", err)
 	}
 
@@ -72,11 +75,13 @@ func (s *Storage) save() error {
 	// Marshal to JSON
 	data, err := json.MarshalIndent(devices, "", "  ")
 	if err != nil {
+		log.Printf("ERROR: Failed to marshal devices: %v", err)
 		return fmt.Errorf("failed to marshal devices: %w", err)
 	}
 
 	// Write to file
 	if err := os.WriteFile(s.filePath, data, 0644); err != nil {
+		log.Printf("ERROR: Failed to write storage file %s: %v", s.filePath, err)
 		return fmt.Errorf("failed to write storage file: %w", err)
 	}
 

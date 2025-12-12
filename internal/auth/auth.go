@@ -2,6 +2,7 @@ package auth
 
 import (
 	"context"
+	"log"
 
 	"github.com/go-telegram/bot"
 	"github.com/go-telegram/bot/models"
@@ -26,6 +27,7 @@ func Middleware(cfg *config.Config) bot.Middleware {
 
 			// Check if user is allowed
 			if !cfg.IsUserAllowed(userID) {
+				log.Printf("WARN: Unauthorized access attempt from user ID %d", userID)
 				// Send polite rejection message
 				if update.Message != nil {
 					b.SendMessage(ctx, &bot.SendMessageParams{

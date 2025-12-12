@@ -3,6 +3,7 @@ package handlers
 import (
 	"context"
 	"fmt"
+	"log"
 	"net"
 	"strconv"
 	"strings"
@@ -140,12 +141,14 @@ func (h *Handlers) HandleMessage(ctx context.Context, b *bot.Bot, update *models
 		// Create device
 		dev := device.NewDevice(data.DeviceName, data.MACAddress, data.IPAddress, timeout)
 		if err := h.storage.Add(dev); err != nil {
+			log.Printf("ERROR: Failed to add device %s: %v", dev.Name, err)
 			b.SendMessage(ctx, &bot.SendMessageParams{
 				ChatID:      update.Message.Chat.ID,
 				Text:        fmt.Sprintf("Error adding device: %v", err),
 				ReplyMarkup: BuildMainMenuKeyboard(),
 			})
 		} else {
+			log.Printf("INFO: Added device %s (%s)", dev.Name, dev.MACAddress)
 			b.SendMessage(ctx, &bot.SendMessageParams{
 				ChatID:      update.Message.Chat.ID,
 				Text:        fmt.Sprintf("✅ Device '%s' added successfully!", dev.Name),
@@ -214,12 +217,14 @@ func (h *Handlers) HandleMessage(ctx context.Context, b *bot.Bot, update *models
 		}
 
 		if err := h.storage.Update(dev); err != nil {
+			log.Printf("ERROR: Failed to update device %s: %v", dev.ID, err)
 			b.SendMessage(ctx, &bot.SendMessageParams{
 				ChatID:      update.Message.Chat.ID,
 				Text:        fmt.Sprintf("Error updating device: %v", err),
 				ReplyMarkup: BuildMainMenuKeyboard(),
 			})
 		} else {
+			log.Printf("INFO: Updated device %s (%s)", dev.Name, dev.ID)
 			b.SendMessage(ctx, &bot.SendMessageParams{
 				ChatID:      update.Message.Chat.ID,
 				Text:        fmt.Sprintf("✅ Device '%s' updated successfully!", dev.Name),
@@ -299,16 +304,47 @@ func (h *Handlers) HandleCallbackQuery(ctx context.Context, b *bot.Bot, update *
 
 	case strings.HasPrefix(data, "edit_field_"):
 		// Format: "edit_field_<fieldName>_<deviceID>"
-		// Remove "edit_field_" prefix
-		remaining := strings.TrimPrefix(data, "edit_field_")
+		// Remove "edit_field_" prefix (11 characters)
+		if len(data) <= 11 {
+			b.EditMessageText(ctx, &bot.EditMessageTextParams{
+				ChatID:      chatID,
+				MessageID:   messageID,
+				Text:        "Error: Invalid callback data format (too short)",
+				ReplyMarkup: BuildMainMenuKeyboard(),
+			})
+			break
+		}
+
+		remaining := data[11:] // Skip "edit_field_"
 		// Find the last underscore to separate field name from device ID
-		// Field names are: name, mac, ip, timeout (all single words)
+		// Field names are: name, mac, ip, timeout (all single words, no underscores)
 		// Device IDs are UUIDs (contain hyphens, not underscores)
 		lastUnderscore := strings.LastIndex(remaining, "_")
 		if lastUnderscore > 0 && lastUnderscore < len(remaining)-1 {
 			fieldName := remaining[:lastUnderscore]
 			deviceID := remaining[lastUnderscore+1:]
+
+			// Validate field name
+			validFields := map[string]bool{"name": true, "mac": true, "ip": true, "timeout": true}
+			if !validFields[fieldName] {
+				b.EditMessageText(ctx, &bot.EditMessageTextParams{
+					ChatID:      chatID,
+					MessageID:   messageID,
+					Text:        fmt.Sprintf("Error: Invalid field name: %s", fieldName),
+					ReplyMarkup: BuildMainMenuKeyboard(),
+				})
+				break
+			}
+
 			h.startEditFieldWithUser(ctx, b, chatID, messageID, deviceID, fieldName, userID)
+		} else {
+			// Invalid format - send error message
+			b.EditMessageText(ctx, &bot.EditMessageTextParams{
+				ChatID:      chatID,
+				MessageID:   messageID,
+				Text:        fmt.Sprintf("Error: Invalid callback data format. Remaining: %s, LastIndex: %d", remaining, lastUnderscore),
+				ReplyMarkup: BuildMainMenuKeyboard(),
+			})
 		}
 	}
 }
@@ -471,6 +507,7 @@ func (h *Handlers) showWakeDeviceMenu(ctx context.Context, b *bot.Bot, chatID in
 func (h *Handlers) wakeDevice(ctx context.Context, b *bot.Bot, chatID int64, messageID int, deviceID string) {
 	dev, err := h.storage.GetByID(deviceID)
 	if err != nil {
+		log.Printf("ERROR: Failed to get device %s: %v", deviceID, err)
 		b.EditMessageText(ctx, &bot.EditMessageTextParams{
 			ChatID:      chatID,
 			MessageID:   messageID,
@@ -482,6 +519,7 @@ func (h *Handlers) wakeDevice(ctx context.Context, b *bot.Bot, chatID int64, mes
 
 	// Send WoL packet
 	if err := wol.SendMagicPacket(dev.MACAddress); err != nil {
+		log.Printf("ERROR: Failed to send WoL packet to device %s (%s): %v", dev.Name, dev.MACAddress, err)
 		b.EditMessageText(ctx, &bot.EditMessageTextParams{
 			ChatID:      chatID,
 			MessageID:   messageID,
@@ -490,6 +528,8 @@ func (h *Handlers) wakeDevice(ctx context.Context, b *bot.Bot, chatID int64, mes
 		})
 		return
 	}
+
+	log.Printf("INFO: Sent WoL packet to device %s (%s)", dev.Name, dev.MACAddress)
 
 	timeout := time.Duration(dev.GetWakeTimeout(h.cfg.DefaultWakeTimeoutSec)) * time.Second
 
@@ -559,8 +599,21 @@ func (h *Handlers) startEditField(ctx context.Context, b *bot.Bot, chatID int64,
 }
 
 func (h *Handlers) startEditFieldWithUser(ctx context.Context, b *bot.Bot, chatID int64, messageID int, deviceID, fieldName string, userID int64) {
+	// Validate deviceID format (should be a UUID)
+	if len(deviceID) != 36 || strings.Count(deviceID, "-") != 4 {
+		log.Printf("ERROR: Invalid device ID format: %s", deviceID)
+		b.EditMessageText(ctx, &bot.EditMessageTextParams{
+			ChatID:      chatID,
+			MessageID:   messageID,
+			Text:        fmt.Sprintf("Error: Invalid device ID format: %s", deviceID),
+			ReplyMarkup: BuildMainMenuKeyboard(),
+		})
+		return
+	}
+
 	dev, err := h.storage.GetByID(deviceID)
 	if err != nil {
+		log.Printf("ERROR: Failed to get device %s for editing: %v", deviceID, err)
 		b.EditMessageText(ctx, &bot.EditMessageTextParams{
 			ChatID:      chatID,
 			MessageID:   messageID,
@@ -614,6 +667,7 @@ func (h *Handlers) startEditFieldWithUser(ctx context.Context, b *bot.Bot, chatI
 func (h *Handlers) deleteDevice(ctx context.Context, b *bot.Bot, chatID int64, messageID int, deviceID string) {
 	dev, err := h.storage.GetByID(deviceID)
 	if err != nil {
+		log.Printf("ERROR: Failed to get device %s for deletion: %v", deviceID, err)
 		b.EditMessageText(ctx, &bot.EditMessageTextParams{
 			ChatID:      chatID,
 			MessageID:   messageID,
@@ -624,6 +678,7 @@ func (h *Handlers) deleteDevice(ctx context.Context, b *bot.Bot, chatID int64, m
 	}
 
 	if err := h.storage.Delete(deviceID); err != nil {
+		log.Printf("ERROR: Failed to delete device %s: %v", deviceID, err)
 		b.EditMessageText(ctx, &bot.EditMessageTextParams{
 			ChatID:      chatID,
 			MessageID:   messageID,
@@ -632,6 +687,8 @@ func (h *Handlers) deleteDevice(ctx context.Context, b *bot.Bot, chatID int64, m
 		})
 		return
 	}
+
+	log.Printf("INFO: Deleted device %s (%s)", dev.Name, deviceID)
 
 	b.EditMessageText(ctx, &bot.EditMessageTextParams{
 		ChatID:      chatID,
@@ -764,15 +821,22 @@ func (h *Handlers) updateAllDeviceStatuses() {
 		// Ping device with a short timeout
 		status, err := ping.CheckStatus(dev.IPAddress, 3*time.Second)
 		if err != nil {
+			log.Printf("ERROR: Failed to ping device %s (%s): %v", dev.Name, dev.IPAddress, err)
 			// On error, mark as offline
 			status = ping.StatusOffline
 		}
 
 		// Update cache atomically
 		h.statusCacheMu.Lock()
+		oldStatus := h.statusCache[dev.ID]
 		h.statusCache[dev.ID] = status
 		h.statusCacheTime[dev.ID] = time.Now()
 		h.statusCacheMu.Unlock()
+
+		// Log status changes
+		if oldStatus != status {
+			log.Printf("INFO: Device %s (%s) status changed: %s -> %s", dev.Name, dev.IPAddress, oldStatus, status)
+		}
 	}
 }
 

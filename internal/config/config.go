@@ -23,9 +23,9 @@ type Config struct {
 func DefaultConfig() *Config {
 	return &Config{
 		DataFile:                  "/etc/wol-bot/devices.json",
-		DefaultWakeTimeoutSec:     60,
+		DefaultWakeTimeoutSec:     30,
 		PingIntervalSeconds:       5,
-		MaxPingAttempts:           12,
+		MaxPingAttempts:           5,
 		BackgroundPingIntervalSec: 300, // 5 minutes
 	}
 }

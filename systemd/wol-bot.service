@@ -11,6 +11,11 @@ RestartSec=10
 User=wol-bot
 Group=wol-bot
 
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=wol-bot
+
 # Security settings
 NoNewPrivileges=true
 PrivateTmp=true
