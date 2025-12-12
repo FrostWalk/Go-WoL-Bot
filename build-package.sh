@@ -20,11 +20,14 @@ cp wol-bot ${DEB_DIR}/usr/bin/
 # Copy config to /etc (marked as conffile to preserve on upgrades)
 cp config/config.toml ${DEB_DIR}/etc/${PACKAGE_NAME}/
 cp systemd/wol-bot.service ${DEB_DIR}/lib/systemd/system/
-cp DEBIAN/control ${DEB_DIR}/DEBIAN/
-cp DEBIAN/conffiles ${DEB_DIR}/DEBIAN/ 2>/dev/null || true
-cp DEBIAN/postinst ${DEB_DIR}/DEBIAN/
-cp DEBIAN/prerm ${DEB_DIR}/DEBIAN/
-cp DEBIAN/postrm ${DEB_DIR}/DEBIAN/
+cp debian/control ${DEB_DIR}/DEBIAN/
+# Copy conffiles, filtering out empty lines
+if [ -f debian/conffiles ]; then
+    grep -v '^[[:space:]]*$' debian/conffiles > ${DEB_DIR}/DEBIAN/conffiles
+fi
+cp debian/postinst ${DEB_DIR}/DEBIAN/
+cp debian/prerm ${DEB_DIR}/DEBIAN/
+cp debian/postrm ${DEB_DIR}/DEBIAN/
 chmod 755 ${DEB_DIR}/DEBIAN/postinst
 chmod 755 ${DEB_DIR}/DEBIAN/prerm
 chmod 755 ${DEB_DIR}/DEBIAN/postrm
@@ -33,4 +36,9 @@ chmod 755 ${DEB_DIR}/DEBIAN/postrm
 dpkg-deb --build ${DEB_DIR}
 
 echo "Package created: ${DEB_DIR}.deb"
+
+# Clean up temporary build directory and binary
+rm -rf ${DEB_DIR}
+rm -f wol-bot
+echo "Cleaned up temporary build directory and binary"
 
