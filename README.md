@@ -2,31 +2,17 @@
 
 A Golang Telegram bot that enables remote Wake-on-LAN functionality for devices on your local network.
 
-## Features
+## Build for ARM 7 (armhf)
 
-- User authentication via Telegram user IDs
-- Device management (add, edit, delete)
-- Real-time device status monitoring via ICMP pings
-- Wake-on-LAN packet sending with status verification
-- Interactive UI with inline keyboards and conversation flows
-- Per-device configurable wake timeout
-- Systemd integration for auto-start at boot
-- Debian package for easy installation
-
-## Building
+Make sure you have docker installed, then open a terminal and execute
 
 ```bash
-# Build Debian package using Docker (for ARM/Raspberry Pi)
 ./build-deb.sh
 ```
 
-The script will:
-
-- Build the Go binary for ARM architecture
-- Create a Debian package
-- Ensure the generated .deb file has correct user permissions
-
 ## Installation
+
+Copy the built debian file over your device using scp, then run
 
 ```bash
 sudo dpkg -i wol-bot.deb

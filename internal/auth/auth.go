@@ -31,16 +31,20 @@ func Middleware(cfg *config.Config) bot.Middleware {
 				log.Printf("WARN: Unauthorized access attempt from user ID %d", userID)
 				// Send polite rejection message
 				if update.Message != nil {
-					b.SendMessage(ctx, &bot.SendMessageParams{
+					if _, err := b.SendMessage(ctx, &bot.SendMessageParams{
 						ChatID: update.Message.Chat.ID,
 						Text:   "Sorry, you are not authorized to use this bot.",
-					})
+					}); err != nil {
+						log.Printf("ERROR: Failed to send unauthorized message (chatID: %d): %v", update.Message.Chat.ID, err)
+					}
 				} else if update.CallbackQuery != nil {
-					b.AnswerCallbackQuery(ctx, &bot.AnswerCallbackQueryParams{
+					if _, err := b.AnswerCallbackQuery(ctx, &bot.AnswerCallbackQueryParams{
 						CallbackQueryID: update.CallbackQuery.ID,
 						Text:            "You are not authorized to use this bot.",
 						ShowAlert:       true,
-					})
+					}); err != nil {
+						log.Printf("ERROR: Failed to answer unauthorized callback query (ID: %s): %v", update.CallbackQuery.ID, err)
+					}
 				}
 				return
 			}

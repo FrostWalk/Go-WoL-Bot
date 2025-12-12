@@ -4,7 +4,7 @@ Section: net
 Priority: optional
 Architecture: armhf
 Depends: systemd
-Maintainer: Wol Bot Maintainer
+Maintainer: FrostWalk
 Description: Wake-on-LAN Telegram Bot
  A Telegram bot that enables remote Wake-on-LAN functionality
  for devices on your local network. Features device management,
