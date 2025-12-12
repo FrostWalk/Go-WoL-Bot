@@ -2,6 +2,7 @@ package config
 
 import (
 	"fmt"
+	"log"
 	"os"
 	"slices"
 
@@ -38,20 +39,26 @@ func Load(configPath string) (*Config, error) {
 	data, err := os.ReadFile(configPath)
 	if err != nil {
 		if os.IsNotExist(err) {
+			log.Printf("ERROR: Configuration file not found at %s", configPath)
 			return nil, fmt.Errorf("configuration file not found at %s", configPath)
 		}
+		log.Printf("ERROR: Failed to read config file %s: %v", configPath, err)
 		return nil, fmt.Errorf("failed to read config file: %w", err)
 	}
 
 	// Parse TOML
 	if err := toml.Unmarshal(data, cfg); err != nil {
+		log.Printf("ERROR: Failed to parse config file %s: %v", configPath, err)
 		return nil, fmt.Errorf("failed to parse config file: %w", err)
 	}
 
 	// Validate configuration
 	if err := cfg.Validate(); err != nil {
+		log.Printf("ERROR: Configuration validation failed: %v", err)
 		return nil, fmt.Errorf("invalid configuration: %w", err)
 	}
+
+	log.Printf("INFO: Configuration validated successfully")
 
 	return cfg, nil
 }

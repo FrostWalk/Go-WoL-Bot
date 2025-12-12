@@ -19,7 +19,7 @@ RUN GOOS=linux GOARCH=arm GOARM=7 go build -trimpath -ldflags="-s -w" -o wol-bot
 
 # Copy package files
 COPY debian/ /package/DEBIAN/
-COPY config/wol-bot.toml /package/config/
+COPY config/config.toml /package/config/
 COPY systemd/wol-bot.service /package/systemd/
 
 # Copy build script

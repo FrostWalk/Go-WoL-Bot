@@ -11,11 +11,22 @@ mkdir -p /etc/wol-bot
 chown wol-bot:wol-bot /etc/wol-bot
 chmod 755 /etc/wol-bot
 
-# Set permissions on config file if it exists
-if [ -f /etc/wol-bot/wol-bot.toml ]; then
-    chmod 644 /etc/wol-bot/wol-bot.toml
-    echo "Configuration file is at /etc/wol-bot/wol-bot.toml"
-    echo "Please edit it with your bot token and allowed user IDs before starting the service."
+# Handle config file - preserve existing configuration
+# The config file is marked as a conffile in DEBIAN/conffiles, so dpkg will:
+# - On fresh install: install the file from the package
+# - On upgrade: ask the user if they want to keep their modified version or use the new one
+# Here we just ensure permissions are correct
+if [ -f /etc/wol-bot/config.toml ]; then
+    chmod 644 /etc/wol-bot/config.toml
+    chown wol-bot:wol-bot /etc/wol-bot/config.toml 2>/dev/null || true
+    
+    # Check if this is a fresh install (file exists but might be empty/default)
+    if grep -q 'bot_token = ""' /etc/wol-bot/config.toml 2>/dev/null; then
+        echo "Default configuration file at /etc/wol-bot/config.toml"
+        echo "Please edit it with your bot token and allowed user IDs before starting the service."
+    else
+        echo "Configuration file preserved at /etc/wol-bot/config.toml"
+    fi
 fi
 
 # Reload systemd
@@ -26,5 +37,5 @@ systemctl enable wol-bot.service
 systemctl start wol-bot.service || true
 
 echo "wol-bot installed successfully!"
-echo "Please configure /etc/wol-bot/wol-bot.toml before using the bot."
+echo "Please configure /etc/wol-bot/config.toml before using the bot."
 

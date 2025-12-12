@@ -4,9 +4,10 @@ import (
 	"context"
 	"log"
 
+	"wol-bot/internal/config"
+
 	"github.com/go-telegram/bot"
 	"github.com/go-telegram/bot/models"
-	"wol-bot/internal/config"
 )
 
 // Middleware creates an authentication middleware that checks user IDs

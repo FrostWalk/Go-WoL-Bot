@@ -17,9 +17,11 @@ mkdir -p ${DEB_DIR}/lib/systemd/system
 
 # Copy files
 cp wol-bot ${DEB_DIR}/usr/bin/
-cp config/wol-bot.toml ${DEB_DIR}/etc/${PACKAGE_NAME}/
+# Copy config to /etc (marked as conffile to preserve on upgrades)
+cp config/config.toml ${DEB_DIR}/etc/${PACKAGE_NAME}/
 cp systemd/wol-bot.service ${DEB_DIR}/lib/systemd/system/
 cp DEBIAN/control ${DEB_DIR}/DEBIAN/
+cp DEBIAN/conffiles ${DEB_DIR}/DEBIAN/ 2>/dev/null || true
 cp DEBIAN/postinst ${DEB_DIR}/DEBIAN/
 cp DEBIAN/prerm ${DEB_DIR}/DEBIAN/
 cp DEBIAN/postrm ${DEB_DIR}/DEBIAN/

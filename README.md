@@ -33,7 +33,7 @@ sudo dpkg -i wol-bot.deb
 
 ## Configuration
 
-Edit `/etc/wol-bot/wol-bot.toml` to configure the bot:
+Edit `/etc/wol-bot/config.toml` to configure the bot:
 
 - `bot_token`: Your Telegram bot token from @BotFather
 - `allowed_user_ids`: Array of authorized Telegram user IDs
