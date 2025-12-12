@@ -21,6 +21,7 @@ A Golang Telegram bot that enables remote Wake-on-LAN functionality for devices 
 ```
 
 The script will:
+
 - Build the Go binary for ARM architecture
 - Create a Debian package
 - Ensure the generated .deb file has correct user permissions
@@ -45,6 +46,7 @@ Edit `/etc/wol-bot/config.toml` to configure the bot:
 ## Usage
 
 Start a conversation with your bot on Telegram and use the menu buttons to:
+
 - List all devices and their status
 - Add new devices
 - Wake devices

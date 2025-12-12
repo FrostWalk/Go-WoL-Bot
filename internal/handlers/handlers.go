@@ -294,14 +294,6 @@ func (h *Handlers) HandleCallbackQuery(ctx context.Context, b *bot.Bot, update *
 		deviceID := strings.TrimPrefix(data, "wake_")
 		h.wakeDevice(ctx, b, chatID, messageID, deviceID)
 
-	case strings.HasPrefix(data, "edit_"):
-		deviceID := strings.TrimPrefix(data, "edit_")
-		h.startEditDevice(ctx, b, chatID, messageID, deviceID)
-
-	case strings.HasPrefix(data, "delete_"):
-		deviceID := strings.TrimPrefix(data, "delete_")
-		h.deleteDevice(ctx, b, chatID, messageID, deviceID)
-
 	case strings.HasPrefix(data, "edit_field_"):
 		// Format: "edit_field_<fieldName>_<deviceID>"
 		// Remove "edit_field_" prefix (11 characters)
@@ -346,6 +338,14 @@ func (h *Handlers) HandleCallbackQuery(ctx context.Context, b *bot.Bot, update *
 				ReplyMarkup: BuildMainMenuKeyboard(),
 			})
 		}
+
+	case strings.HasPrefix(data, "edit_"):
+		deviceID := strings.TrimPrefix(data, "edit_")
+		h.startEditDevice(ctx, b, chatID, messageID, deviceID)
+
+	case strings.HasPrefix(data, "delete_"):
+		deviceID := strings.TrimPrefix(data, "delete_")
+		h.deleteDevice(ctx, b, chatID, messageID, deviceID)
 	}
 }
 
@@ -468,10 +468,6 @@ func (h *Handlers) showDeviceDetails(ctx context.Context, b *bot.Bot, chatID int
 	})
 }
 
-func (h *Handlers) startAddDevice(ctx context.Context, b *bot.Bot, chatID int64, messageID int) {
-	// This is a legacy function, use startAddDeviceWithUser instead
-}
-
 func (h *Handlers) startAddDeviceWithUser(ctx context.Context, b *bot.Bot, chatID int64, messageID int, userID int64) {
 	h.conversationMgr.StartAddDevice(userID)
 
@@ -592,10 +588,6 @@ func (h *Handlers) startEditDevice(ctx context.Context, b *bot.Bot, chatID int64
 		Text:        fmt.Sprintf("Select which field to edit for '%s':", dev.Name),
 		ReplyMarkup: BuildEditFieldKeyboard(deviceID),
 	})
-}
-
-func (h *Handlers) startEditField(ctx context.Context, b *bot.Bot, chatID int64, messageID int, deviceID, fieldName string) {
-	// This is a legacy function, use startEditFieldWithUser instead
 }
 
 func (h *Handlers) startEditFieldWithUser(ctx context.Context, b *bot.Bot, chatID int64, messageID int, deviceID, fieldName string, userID int64) {

@@ -45,4 +45,5 @@ config/wol-bot.toml.local
 .env.local
 
 .cursor/
-.idea/
+config.toml
+devices.json
