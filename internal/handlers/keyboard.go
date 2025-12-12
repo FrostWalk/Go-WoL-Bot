@@ -1,8 +1,8 @@
 package handlers
 
 import (
-	"wol-bot/internal/device"
-	"wol-bot/internal/ping"
+	"github.com/frostwalk/go-wol-bot/internal/device"
+	"github.com/frostwalk/go-wol-bot/internal/ping"
 
 	"github.com/go-telegram/bot/models"
 )

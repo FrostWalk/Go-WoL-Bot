@@ -1,4 +1,4 @@
-module wol-bot
+module github.com/frostwalk/go-wol-bot
 
 go 1.25.5
 

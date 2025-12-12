@@ -10,10 +10,10 @@ import (
 	"sync"
 	"time"
 
-	"wol-bot/internal/config"
-	"wol-bot/internal/device"
-	"wol-bot/internal/ping"
-	"wol-bot/internal/wol"
+	"github.com/frostwalk/go-wol-bot/internal/config"
+	"github.com/frostwalk/go-wol-bot/internal/device"
+	"github.com/frostwalk/go-wol-bot/internal/ping"
+	"github.com/frostwalk/go-wol-bot/internal/wol"
 
 	"github.com/go-telegram/bot"
 	"github.com/go-telegram/bot/models"

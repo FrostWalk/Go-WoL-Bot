@@ -7,10 +7,10 @@ import (
 	"os"
 	"os/signal"
 
-	"wol-bot/internal/auth"
-	"wol-bot/internal/config"
-	"wol-bot/internal/device"
-	"wol-bot/internal/handlers"
+	"github.com/frostwalk/go-wol-bot/internal/auth"
+	"github.com/frostwalk/go-wol-bot/internal/config"
+	"github.com/frostwalk/go-wol-bot/internal/device"
+	"github.com/frostwalk/go-wol-bot/internal/handlers"
 
 	"github.com/go-telegram/bot"
 )

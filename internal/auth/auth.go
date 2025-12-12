@@ -4,7 +4,7 @@ import (
 	"context"
 	"log"
 
-	"wol-bot/internal/config"
+	"github.com/frostwalk/go-wol-bot/internal/config"
 
 	"github.com/go-telegram/bot"
 	"github.com/go-telegram/bot/models"

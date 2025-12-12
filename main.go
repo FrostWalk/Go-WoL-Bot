@@ -6,8 +6,8 @@ import (
 	"log"
 	"os"
 
-	"wol-bot/cmd/bot"
-	"wol-bot/internal/config"
+	"github.com/frostwalk/go-wol-bot/cmd/bot"
+	"github.com/frostwalk/go-wol-bot/internal/config"
 )
 
 const (
