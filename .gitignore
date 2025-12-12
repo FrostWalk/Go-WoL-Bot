@@ -1,0 +1,48 @@
+# Binaries for programs and plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+wol-bot
+wol-bot_*
+
+# Test binary, built with `go test -c`
+*.test
+
+# Output of the go coverage tool
+*.out
+
+# Dependency directories
+vendor/
+
+# Go workspace file
+go.work
+
+# Build artifacts
+/tmp/
+*.deb
+wol-bot_*_armhf/
+wol-bot_*_armhf.deb
+
+# IDE files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Local configuration files (may contain secrets)
+config/wol-bot.toml.local
+*.local.toml
+
+# Logs
+*.log
+
+# Environment files
+.env
+.env.local
+
+.cursor/
+.idea/

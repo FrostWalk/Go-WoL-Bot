@@ -1,0 +1,14 @@
+#!/bin/bash
+set -e
+
+# Stop and disable service before removal
+if systemctl is-active --quiet wol-bot.service; then
+    systemctl stop wol-bot.service
+fi
+
+if systemctl is-enabled --quiet wol-bot.service; then
+    systemctl disable wol-bot.service
+fi
+
+systemctl daemon-reload
+

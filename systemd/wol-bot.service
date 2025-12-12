@@ -1,0 +1,27 @@
+[Unit]
+Description=Wake-on-LAN Telegram Bot
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/wol-bot
+Restart=always
+RestartSec=10
+User=wol-bot
+Group=wol-bot
+
+# Security settings
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=false
+ReadWritePaths=/etc/wol-bot
+ProtectHome=true
+
+# Capabilities for ping (ICMP)
+CapabilityBoundingSet=CAP_NET_RAW
+AmbientCapabilities=CAP_NET_RAW
+
+[Install]
+WantedBy=multi-user.target
+

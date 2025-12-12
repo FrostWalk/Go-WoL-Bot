@@ -1,0 +1,30 @@
+#!/bin/bash
+set -e
+
+# Create wol-bot user and group if they don't exist
+if ! id -u wol-bot >/dev/null 2>&1; then
+    useradd -r -s /bin/false -d /etc/wol-bot wol-bot
+fi
+
+# Create data directory
+mkdir -p /etc/wol-bot
+chown wol-bot:wol-bot /etc/wol-bot
+chmod 755 /etc/wol-bot
+
+# Set permissions on config file if it exists
+if [ -f /etc/wol-bot/wol-bot.toml ]; then
+    chmod 644 /etc/wol-bot/wol-bot.toml
+    echo "Configuration file is at /etc/wol-bot/wol-bot.toml"
+    echo "Please edit it with your bot token and allowed user IDs before starting the service."
+fi
+
+# Reload systemd
+systemctl daemon-reload
+
+# Enable and start service
+systemctl enable wol-bot.service
+systemctl start wol-bot.service || true
+
+echo "wol-bot installed successfully!"
+echo "Please configure /etc/wol-bot/wol-bot.toml before using the bot."
+

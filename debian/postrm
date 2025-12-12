@@ -1,0 +1,30 @@
+#!/bin/bash
+set -e
+
+# postrm is called after package removal
+# Argument can be: remove, purge, upgrade, failed-upgrade, abort-install, abort-upgrade
+
+case "$1" in
+    purge)
+        # Remove all configuration and data files
+        echo "Purging configuration and data files..."
+        
+        # Remove /etc/wol-bot directory and all its contents
+        if [ -d /etc/wol-bot ]; then
+            rm -rf /etc/wol-bot
+            echo "Removed /etc/wol-bot directory"
+        fi
+        
+        # Optionally remove the user and group (uncomment if desired)
+        # if id -u wol-bot >/dev/null 2>&1; then
+        #     userdel wol-bot
+        #     echo "Removed wol-bot user"
+        # fi
+        
+        echo "Purge completed."
+        ;;
+    remove|upgrade|failed-upgrade|abort-install|abort-upgrade)
+        # For other operations, do nothing
+        ;;
+esac
+

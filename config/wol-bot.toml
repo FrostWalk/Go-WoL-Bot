@@ -1,0 +1,26 @@
+# Wake-on-LAN Telegram Bot Configuration
+
+# Telegram bot token from @BotFather
+bot_token = ""
+
+# Array of authorized Telegram user IDs
+# You can get your user ID by messaging @userinfobot on Telegram
+allowed_user_ids = []
+
+# Path to JSON file storing device information
+data_file = "/etc/wol-bot/devices.json"
+
+# Default time to wait after sending Wake-on-LAN packet before checking status (seconds)
+# This can be overridden per device
+default_wake_timeout_seconds = 30
+
+# Interval between ping checks when verifying device status (seconds)
+ping_interval_seconds = 5
+
+# Maximum number of ping attempts before giving up
+max_ping_attempts = 5
+
+# Interval for background status updates (seconds)
+# The bot will periodically ping all devices in the background to keep their status updated
+background_ping_interval_seconds = 300
+

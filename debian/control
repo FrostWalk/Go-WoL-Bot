@@ -1,0 +1,13 @@
+Package: wol-bot
+Version: 1.0.0
+Section: net
+Priority: optional
+Architecture: armhf
+Depends: systemd
+Maintainer: Wol Bot Maintainer
+Description: Wake-on-LAN Telegram Bot
+ A Telegram bot that enables remote Wake-on-LAN functionality
+ for devices on your local network. Features device management,
+ status monitoring via pings, and per-device configurable wake
+ timeouts.
+
