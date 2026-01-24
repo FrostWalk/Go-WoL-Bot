@@ -3,7 +3,7 @@ module github.com/frostwalk/go-wol-bot
 go 1.25.5
 
 require (
-	github.com/go-telegram/bot v1.17.0
+	github.com/go-telegram/bot v1.18.0
 	github.com/google/uuid v1.6.0
 	github.com/pelletier/go-toml/v2 v2.2.4
 	github.com/prometheus-community/pro-bing v0.7.0
